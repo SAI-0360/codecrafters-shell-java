@@ -15,7 +15,7 @@ public class Main {
             if(command.startsWith("echo"))
                 System.out.println(command.substring(5));
 
-            if(command.startsWith("type")){
+            else if(command.startsWith("type")){
                 String str = command.substring(5);
                 if(builtin.contains(str))
                     System.out.println(str + " is a shell builtin");
@@ -23,7 +23,6 @@ public class Main {
                     System.out.println(str + ": not found");
             }
 
-                
             else
                 System.out.println(command + ": command not found");
             
