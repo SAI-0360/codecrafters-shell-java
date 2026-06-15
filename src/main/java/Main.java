@@ -1,4 +1,6 @@
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 import java.util.Set;
 
@@ -44,11 +46,42 @@ public class Main {
                 
             }
 
+            else{
 
+                String[] parts = command.split(" ");
+                String executable = parts[0];
 
-            else
-                System.out.println(command + ": command not found");
+                String path = System.getenv("PATH");
+                String fullPath = null;
+
+                for (String dir : path.split(File.pathSeparator)) {
+                    File file = new File(dir, executable);
+
+                    if (file.exists() && file.canExecute()) {
+                        fullPath = file.getAbsolutePath();
+                        break;
+                    }
+                }
+
+                if (fullPath == null)
+                    System.out.println(command + ": command not found");
             
+                else {
+                    List<String> cmd = new ArrayList<>();
+                    cmd.add(fullPath);
+
+                    for (int i = 1; i < parts.length; i++) {
+                        cmd.add(parts[i]);
+                    }
+
+                    ProcessBuilder pb = new ProcessBuilder(cmd);
+                    pb.inheritIO();
+
+                    Process p = pb.start();
+                    p.waitFor();
+                }
+
+            }    
         }
     }
 }
