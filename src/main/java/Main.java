@@ -20,7 +20,7 @@ public class Main {
                 if(builtin.contains(str))
                     System.out.println(str + " is a shell builtin");
                 else
-                    System.out.println(str + ": command not found");
+                    System.out.println(str + ": not found");
             }
 
                 
