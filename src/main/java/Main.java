@@ -19,6 +19,8 @@ public class Main {
                 String str = command.substring(5);
                 if(builtin.contains(str))
                     System.out.println(str + " is a shell builtin");
+                else
+                    System.out.println(command + ": command not found");
             }
 
                 
