@@ -3,7 +3,7 @@ import java.util.Set;
 public class Main {
     public static void main(String[] args) throws Exception {
         // TODO: Uncomment the code below to pass the first stage
-        Set<String> builtin = Set.of("hello", "hi", "hey");
+        Set<String> builtin = Set.of("echo", "exit", "type");
         while(true){
             System.out.print("$ ");
             Scanner sc = new Scanner(System.in);
