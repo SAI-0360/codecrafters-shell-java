@@ -18,7 +18,7 @@ public class Main {
             if(command.startsWith("type")){
                 String str = command.substring(5);
                 if(builtin.contains(str))
-                    System.out.println(str + "is a shell builtin");
+                    System.out.println(str + " is a shell builtin");
             }
 
                 
