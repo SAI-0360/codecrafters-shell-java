@@ -23,6 +23,7 @@ public class Main {
 
                 if (builtin.contains(str)) {
                     System.out.println(str + " is a shell builtin");
+                    break;
                 }
 
                 String path = System.getenv("PATH");
