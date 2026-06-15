@@ -23,7 +23,6 @@ public class Main {
 
                 if (builtin.contains(str)) {
                     System.out.println(str + " is a shell builtin");
-                    return;
                 }
 
                 String path = System.getenv("PATH");
@@ -31,13 +30,11 @@ public class Main {
                 for (String dir : path.split(File.pathSeparator)) {
                     File file = new File(dir, str);
 
-                    if (file.exists() && file.canExecute()) {
+                    if (file.exists() && file.canExecute()) 
                         System.out.println(str + " is " + file.getAbsolutePath());
-                        return;
-                    }
+                    else    
+                        System.out.println(str + ": not found");
                 }
-
-                System.out.println(str + ": not found");
             }
 
 
