@@ -37,7 +37,7 @@ public class Main {
                     }
                 }
 
-                System.out.println(command + ": not found");
+                System.out.println(str + ": not found");
             }
 
 
