@@ -1,25 +1,27 @@
 import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Scanner;
 import java.util.Set;
 
 public class Main {
     public static void main(String[] args) throws Exception {
-        // TODO: Uncomment the code below to pass the first stage
+
         Scanner sc = new Scanner(System.in);
         Set<String> builtin = Set.of("echo", "exit", "type");
+
         while(true){
             System.out.print("$ ");
             String command = sc.nextLine();
 
-            if(command.equals("exit"))
+            // exit
+            if (command.equals("exit 0")) 
                 break;
 
-            if(command.startsWith("echo"))
+            // echo
+            else if (command.startsWith("echo "))
                 System.out.println(command.substring(5));
 
-            else if(command.startsWith("type")){
+            // type
+            else if(command.startsWith("type ")){
 
                 String str = command.substring(5);
 
@@ -41,47 +43,27 @@ public class Main {
                     }
                 }
 
-                if (!found) 
+                if (!found) {
                     System.out.println(str + ": not found");
-                
+                }
             }
 
-            else{
+            // external commands
+            else {
 
-                String[] parts = command.split(" ");
-                String executable = parts[0];
-
-                String path = System.getenv("PATH");
-                String fullPath = null;
-
-                for (String dir : path.split(File.pathSeparator)) {
-                    File file = new File(dir, executable);
-
-                    if (file.exists() && file.canExecute()) {
-                        fullPath = file.getAbsolutePath();
-                        break;
-                    }
-                }
-
-                if (fullPath == null)
-                    System.out.println(command + ": command not found");
-            
-                else {
-                    List<String> cmd = new ArrayList<>();
-                    cmd.add(fullPath);
-
-                    for (int i = 1; i < parts.length; i++) {
-                        cmd.add(parts[i]);
-                    }
-
-                    ProcessBuilder pb = new ProcessBuilder(cmd);
+                try {
+                    ProcessBuilder pb = new ProcessBuilder(command.split(" "));
                     pb.inheritIO();
 
                     Process p = pb.start();
                     p.waitFor();
                 }
-
-            }    
+                catch (Exception e) {
+                    System.out.println(command + ": command not found");
+                }
+            }
         }
+
+        sc.close();
     }
 }
