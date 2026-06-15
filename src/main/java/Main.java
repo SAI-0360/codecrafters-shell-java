@@ -6,7 +6,7 @@ public class Main {
     public static void main(String[] args) throws Exception {
 
         Scanner sc = new Scanner(System.in);
-        Set<String> builtin = Set.of("echo", "exit", "type");
+        Set<String> builtin = Set.of("echo", "exit", "type", "pwd");
 
         while(true){
             System.out.print("$ ");
@@ -47,6 +47,10 @@ public class Main {
                     System.out.println(str + ": not found");
                 }
             }
+
+            //pwd
+            else if (command.equals("pwd"))
+                System.out.println(System.getProperty("user.dir"));
 
             // external commands
             else {
