@@ -13,7 +13,7 @@ public class Main {
             String command = sc.nextLine();
 
             // exit
-            if (command.equals("exit 0")) 
+            if (command.equals("exit")) 
                 break;
 
             // echo
