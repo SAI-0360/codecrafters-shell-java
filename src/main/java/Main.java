@@ -123,35 +123,40 @@ public class Main {
 
     static List<String> parse(String cmd) {
 
-    List<String> args = new ArrayList<>();
-    StringBuilder currentWord = new StringBuilder();
+        List<String> args = new ArrayList<>();
+        StringBuilder currentWord = new StringBuilder();
 
-    boolean insideQuotes = false;
+        boolean singleQuotes = false;
+        boolean doubleQuotes = false;
 
-    for (int i = 0; i < cmd.length(); i++) {
+        for (int i = 0; i < cmd.length(); i++) {
 
-        char c = cmd.charAt(i);
+            char c = cmd.charAt(i);
 
-        if (c == '\'') {
-            insideQuotes = !insideQuotes;
-        }
+            if (c == '\'' && !doubleQuotes) {
+                singleQuotes = !singleQuotes;
+            }
 
-        else if (c == ' ' && !insideQuotes) {
+            else if(c == ' ' && !singleQuotes && !doubleQuotes) {
 
-            if (currentWord.length() > 0) {
-                args.add(currentWord.toString());
-                currentWord.setLength(0);
+                if (currentWord.length() > 0) {
+                    args.add(currentWord.toString());
+                    currentWord.setLength(0);
+                }
+            }
+
+            else if(c == '"' && !singleQuotes){
+                doubleQuotes = !doubleQuotes;
+            }
+
+            else {
+                currentWord.append(c);
             }
         }
 
-        else {
-            currentWord.append(c);
-        }
+        if (currentWord.length() > 0)
+            args.add(currentWord.toString());
+
+        return args;
     }
-
-    if (currentWord.length() > 0)
-        args.add(currentWord.toString());
-
-    return args;
-}
 }
