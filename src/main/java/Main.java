@@ -128,10 +128,17 @@ public class Main {
 
         boolean singleQuotes = false;
         boolean doubleQuotes = false;
+        boolean escape = false;
 
         for (int i = 0; i < cmd.length(); i++) {
 
             char c = cmd.charAt(i);
+
+            if(escape){
+                currentWord.append(c);
+                escape = false;
+            }
+            // else if(c == '\\' && )
 
             if (c == '\'' && !doubleQuotes) {
                 singleQuotes = !singleQuotes;
