@@ -143,6 +143,9 @@ public class Main {
             if (c == '\'' && !doubleQuotes) {
                 singleQuotes = !singleQuotes;
             }
+            else if(c == '\\' && !singleQuotes && !doubleQuotes){
+                escape = true;
+            }
 
             else if(c == ' ' && !singleQuotes && !doubleQuotes) {
 
