@@ -59,12 +59,12 @@ public class Main {
                 String newPath;
 
                 if (command.equals("cd"))
-                    newPath = System.getProperty("user.home");
+                    newPath = System.getenv("HOME");
                 else
                     newPath = command.substring(3);
 
                 if (newPath.equals("~"))
-                    newPath = System.getProperty("user.home");
+                    newPath = System.getenv("HOME");
 
                 File target = new File(newPath);
 
