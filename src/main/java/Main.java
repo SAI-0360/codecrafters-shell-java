@@ -1,4 +1,6 @@
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 import java.util.Set;
 
@@ -6,7 +8,8 @@ public class Main {
     public static void main(String[] args) throws Exception {
 
         Scanner sc = new Scanner(System.in);
-        Set<String> builtin = Set.of("echo", "exit", "type", "pwd");
+
+        Set<String> builtin = Set.of("echo", "exit", "type", "pwd", "cd");
         String path = System.getenv("PATH");
         String current = System.getProperty("user.dir");
 
@@ -15,18 +18,34 @@ public class Main {
             System.out.print("$ ");
             String command = sc.nextLine();
 
+
+            List<String> parts = parse(command);
+
+            if (parts.isEmpty())
+                continue;
+
+            String cmd = parts.get(0);
+
             // exit
-            if (command.equals("exit")) 
+            if (cmd.equals("exit")) 
                 break;
 
             // echo
-            else if (command.startsWith("echo "))
-                System.out.println(command.substring(5));
+            else if (cmd.equals("echo")) {
+                for (int i = 1; i < parts.size(); i++) {
+                    if (i > 1)
+                        System.out.print(" ");
+
+                    System.out.print(parts.get(i));
+                }
+
+                System.out.println();
+            }
 
             // type
-            else if(command.startsWith("type ")){
-
-                String str = command.substring(5);
+            else if(cmd.equals("type")){
+                
+                String str = parts.get(1);
 
                 if (builtin.contains(str)) {
                     System.out.println(str + " is a shell builtin");
@@ -51,17 +70,17 @@ public class Main {
             }
 
             //pwd
-            else if (command.equals("pwd"))
+            else if (cmd.equals("pwd"))
                 System.out.println(current);
 
             //cd
-            else if (command.startsWith("cd")){
+            else if (cmd.equals("cd")){
                 String newPath;
 
-                if (command.equals("cd"))
+                if (parts.size() == 1)
                     newPath = System.getenv("HOME");
                 else
-                    newPath = command.substring(3);
+                    newPath = parts.get(1);
 
                 if (newPath.equals("~"))
                     newPath = System.getenv("HOME");
@@ -81,11 +100,11 @@ public class Main {
                     current = target.getCanonicalPath();
             }
 
-            // external commands
+            // external cmds
             else {
 
                 try {
-                    ProcessBuilder pb = new ProcessBuilder(command.split(" "));
+                    ProcessBuilder pb = new ProcessBuilder(parts);
                     pb.directory(new File(current));
                     pb.inheritIO();
 
@@ -93,11 +112,46 @@ public class Main {
                     p.waitFor();
                 }
                 catch (Exception e) {
-                    System.out.println(command + ": command not found");
+                    System.out.println(cmd + ": command not found");
                 }
             }
         }
 
         sc.close();
     }
+
+
+    static List<String> parse(String cmd) {
+
+    List<String> args = new ArrayList<>();
+    StringBuilder currentWord = new StringBuilder();
+
+    boolean insideQuotes = false;
+
+    for (int i = 0; i < cmd.length(); i++) {
+
+        char c = cmd.charAt(i);
+
+        if (c == '\'') {
+            insideQuotes = !insideQuotes;
+        }
+
+        else if (c == ' ' && !insideQuotes) {
+
+            if (currentWord.length() > 0) {
+                args.add(currentWord.toString());
+                currentWord.setLength(0);
+            }
+        }
+
+        else {
+            currentWord.append(c);
+        }
+    }
+
+    if (currentWord.length() > 0)
+        args.add(currentWord.toString());
+
+    return args;
+}
 }
