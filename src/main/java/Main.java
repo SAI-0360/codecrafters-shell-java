@@ -138,9 +138,8 @@ public class Main {
                 currentWord.append(c);
                 escape = false;
             }
-            // else if(c == '\\' && )
 
-            if (c == '\'' && !doubleQuotes) {
+            else if (c == '\'' && !doubleQuotes) {
                 singleQuotes = !singleQuotes;
             }
             else if(c == '\\' && !singleQuotes && !doubleQuotes){
