@@ -145,8 +145,10 @@ public class Main {
                     if (outputFile == null)
                         pb.inheritIO();
 
-                    else
+                    else {
                         pb.redirectOutput(new File(outputFile));
+                        pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+                    }
 
                     Process p = pb.start();
                     p.waitFor();
