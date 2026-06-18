@@ -29,18 +29,7 @@ public class Main {
             boolean stderrRedirect = false;
             boolean appendOutput = false;
 
-            if (parts.contains(">"))
-                redirectIndex = parts.indexOf(">");
-
-            else if (parts.contains("1>"))
-                redirectIndex = parts.indexOf("1>");
-
-            else if (parts.contains("2>")) {
-                redirectIndex = parts.indexOf("2>");
-                stderrRedirect = true;
-            }
-
-            else if (parts.contains(">>")) {
+            if (parts.contains(">>")) {
                 redirectIndex = parts.indexOf(">>");
                 appendOutput = true;
             }
@@ -49,6 +38,17 @@ public class Main {
                 redirectIndex = parts.indexOf("1>>");
                 appendOutput = true;
             }
+            else if (parts.contains("2>")) {
+                redirectIndex = parts.indexOf("2>");
+                stderrRedirect = true;
+            }
+            else if (parts.contains(">"))
+                redirectIndex = parts.indexOf(">");
+
+            else if (parts.contains("1>"))
+                redirectIndex = parts.indexOf("1>");
+
+
 
             String outputFile = null;
             String errorFile = null;
@@ -177,9 +177,12 @@ public class Main {
                     pb.directory(new File(current));
                     pb.inheritIO();
 
-                    if (outputFile != null)
-                        pb.redirectOutput(new File(outputFile));
-
+                    if (outputFile != null) {
+                        if (appendOutput)
+                            pb.redirectOutput(ProcessBuilder.Redirect.appendTo(new File(outputFile)));
+                        else
+                            pb.redirectOutput(new File(outputFile));
+                    }
                     if (errorFile != null)
                         pb.redirectError(new File(errorFile));
 
