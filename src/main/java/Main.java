@@ -1,4 +1,5 @@
 import java.io.File;
+import java.io.FileWriter;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,6 +27,7 @@ public class Main {
 
             int redirectIndex = -1;
             boolean stderrRedirect = false;
+            boolean appendOutput = false;
 
             if (parts.contains(">"))
                 redirectIndex = parts.indexOf(">");
@@ -36,6 +38,16 @@ public class Main {
             else if (parts.contains("2>")) {
                 redirectIndex = parts.indexOf("2>");
                 stderrRedirect = true;
+            }
+
+            else if (parts.contains(">>")) {
+                redirectIndex = parts.indexOf(">>");
+                appendOutput = true;
+            }
+
+            else if (parts.contains("1>>")) {
+                redirectIndex = parts.indexOf("1>>");
+                appendOutput = true;
             }
 
             String outputFile = null;
@@ -69,7 +81,7 @@ public class Main {
                     System.out.println(output);
 
                 else
-                    try (PrintWriter pw = new PrintWriter(outputFile)) {
+                    try (PrintWriter pw = new PrintWriter(new FileWriter(outputFile, appendOutput))) {
                         pw.println(output);
                     }
             }
@@ -88,7 +100,7 @@ public class Main {
                         System.out.println(output);
 
                     else
-                        try (PrintWriter pw = new PrintWriter(outputFile)) {
+                        try (PrintWriter pw = new PrintWriter(new FileWriter(outputFile, appendOutput))) {
                             pw.println(output);
                         }
 
@@ -121,7 +133,7 @@ public class Main {
                     System.out.println(current);
 
                 else{
-                    try (PrintWriter pw = new PrintWriter(outputFile)) {
+                    try (PrintWriter pw = new PrintWriter(new FileWriter(outputFile, appendOutput))) {
                         pw.println(current);
                     }
                 }
@@ -131,7 +143,7 @@ public class Main {
             else if (cmd.equals("cd")){
                 if (errorFile != null) 
                     new PrintWriter(errorFile).close();
-                    
+
                 String newPath;
 
                 if (parts.size() == 1)
