@@ -11,7 +11,7 @@ public class Main {
 
         Scanner sc = new Scanner(System.in);
 
-        Set<String> builtin = Set.of("echo", "exit", "type", "pwd", "cd");
+        Set<String> builtin = Set.of("echo", "exit", "type", "pwd", "cd", "jobs");
         String path = System.getenv("PATH");
         String current = System.getProperty("user.dir");
 
@@ -175,6 +175,11 @@ public class Main {
 
                 else
                     current = target.getCanonicalPath();
+            }
+
+            //jobs
+            else if (cmd.equals("jobs")) {
+                continue;
             }
 
             // external cmds
