@@ -142,8 +142,33 @@ public class Main {
             else if (c == '\'' && !doubleQuotes) {
                 singleQuotes = !singleQuotes;
             }
-            else if(c == '\\' && !singleQuotes && !doubleQuotes){
-                escape = true;
+            else if(c == '\\'){
+                if (singleQuotes) {
+                    currentWord.append(c);
+                }
+                else if (doubleQuotes) {
+                    // avoid going out of bounds
+                    if (i + 1 < cmd.length()) {
+
+                        char next = cmd.charAt(i + 1);
+
+                        // only " and \ are escaped in this stage
+                        if (next == '"' || next == '\\') {
+                            currentWord.append(next);
+                            i++;        // skip next character
+                        }
+
+                        else {
+                            currentWord.append('\\');
+                        }
+                    }
+                    else{
+                        currentWord.append('\\');
+                    }
+                }
+                else{
+                    escape = true;
+                }
             }
 
             else if(c == ' ' && !singleQuotes && !doubleQuotes) {
