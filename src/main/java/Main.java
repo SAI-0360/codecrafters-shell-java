@@ -25,6 +25,7 @@ public class Main {
                 continue;
 
             int redirectIndex = -1;
+            boolean stderrRedirect = false;
 
             if (parts.contains(">"))
                 redirectIndex = parts.indexOf(">");
@@ -32,11 +33,20 @@ public class Main {
             else if (parts.contains("1>"))
                 redirectIndex = parts.indexOf("1>");
 
+            else if (parts.contains("2>")) {
+                redirectIndex = parts.indexOf("2>");
+                stderrRedirect = true;
+            }
+
             String outputFile = null;
+            String errorFile = null;
 
             if (redirectIndex != -1) {
 
-                outputFile = parts.get(redirectIndex + 1);
+                if (stderrRedirect)
+                    errorFile = parts.get(redirectIndex + 1);
+                else
+                    outputFile = parts.get(redirectIndex + 1);
 
                 parts = new ArrayList<>(parts.subList(0, redirectIndex));
 
@@ -142,13 +152,13 @@ public class Main {
                 try {
                     ProcessBuilder pb = new ProcessBuilder(parts);
                     pb.directory(new File(current));
-                    if (outputFile == null)
-                        pb.inheritIO();
+                    pb.inheritIO();
 
-                    else {
+                    if (outputFile != null)
                         pb.redirectOutput(new File(outputFile));
-                        pb.redirectError(ProcessBuilder.Redirect.INHERIT);
-                    }
+
+                    if (errorFile != null)
+                        pb.redirectError(new File(errorFile));
 
                     Process p = pb.start();
                     p.waitFor();
