@@ -28,6 +28,7 @@ public class Main {
             int redirectIndex = -1;
             boolean stderrRedirect = false;
             boolean appendOutput = false;
+            boolean appendError = false;
 
             if (parts.contains(">>")) {
                 redirectIndex = parts.indexOf(">>");
@@ -38,6 +39,13 @@ public class Main {
                 redirectIndex = parts.indexOf("1>>");
                 appendOutput = true;
             }
+
+            else if (parts.contains("2>>")) {
+                redirectIndex = parts.indexOf("2>>");
+                stderrRedirect = true;
+                appendError = true;
+            }
+
             else if (parts.contains("2>")) {
                 redirectIndex = parts.indexOf("2>");
                 stderrRedirect = true;
@@ -73,7 +81,7 @@ public class Main {
             // echo
             else if (cmd.equals("echo")) {
                 if (errorFile != null) 
-                    new PrintWriter(errorFile).close();
+                    new PrintWriter(new FileWriter(errorFile, appendError)).close();
 
                 String output = String.join(" ", parts.subList(1, parts.size()));
 
@@ -89,7 +97,7 @@ public class Main {
             // type
             else if(cmd.equals("type")){
                 if (errorFile != null) 
-                    new PrintWriter(errorFile).close();
+                    new PrintWriter(new FileWriter(errorFile, appendError)).close();
                 
                 String str = parts.get(1);
 
@@ -127,7 +135,7 @@ public class Main {
             //pwd
             else if (cmd.equals("pwd")){
                 if (errorFile != null) 
-                    new PrintWriter(errorFile).close();
+                    new PrintWriter(new FileWriter(errorFile, appendError)).close();
 
                 if (outputFile == null)
                     System.out.println(current);
@@ -142,7 +150,7 @@ public class Main {
             //cd
             else if (cmd.equals("cd")){
                 if (errorFile != null) 
-                    new PrintWriter(errorFile).close();
+                    new PrintWriter(new FileWriter(errorFile, appendError)).close();
 
                 String newPath;
 
@@ -183,8 +191,15 @@ public class Main {
                         else
                             pb.redirectOutput(new File(outputFile));
                     }
-                    if (errorFile != null)
-                        pb.redirectError(new File(errorFile));
+                    
+                    if (errorFile != null) {
+                        if (appendError)
+                            pb.redirectError(
+                                ProcessBuilder.Redirect.appendTo(new File(errorFile)));
+
+                        else
+                            pb.redirectError(new File(errorFile));
+                    }
 
                     Process p = pb.start();
                     p.waitFor();
