@@ -1,4 +1,5 @@
 import java.io.File;
+import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -18,11 +19,28 @@ public class Main {
             System.out.print("$ ");
             String command = sc.nextLine();
 
-
             List<String> parts = parse(command);
 
             if (parts.isEmpty())
                 continue;
+
+            int redirectIndex = -1;
+
+            if (parts.contains(">"))
+                redirectIndex = parts.indexOf(">");
+
+            else if (parts.contains("1>"))
+                redirectIndex = parts.indexOf("1>");
+
+            String outputFile = null;
+
+            if (redirectIndex != -1) {
+
+                outputFile = parts.get(redirectIndex + 1);
+
+                parts = new ArrayList<>(parts.subList(0, redirectIndex));
+
+            }
 
             String cmd = parts.get(0);
 
@@ -32,14 +50,15 @@ public class Main {
 
             // echo
             else if (cmd.equals("echo")) {
-                for (int i = 1; i < parts.size(); i++) {
-                    if (i > 1)
-                        System.out.print(" ");
+                String output = String.join(" ", parts.subList(1, parts.size()));
 
-                    System.out.print(parts.get(i));
-                }
+                if (outputFile == null)
+                    System.out.println(output);
 
-                System.out.println();
+                else
+                    try (PrintWriter pw = new PrintWriter(outputFile)) {
+                        pw.println(output);
+                    }
             }
 
             // type
@@ -48,7 +67,16 @@ public class Main {
                 String str = parts.get(1);
 
                 if (builtin.contains(str)) {
-                    System.out.println(str + " is a shell builtin");
+                    String output = str + " is a shell builtin";
+
+                    if (outputFile == null)
+                        System.out.println(output);
+
+                    else
+                        try (PrintWriter pw = new PrintWriter(outputFile)) {
+                            pw.println(output);
+                        }
+
                     continue;
                 }
 
@@ -70,8 +98,16 @@ public class Main {
             }
 
             //pwd
-            else if (cmd.equals("pwd"))
-                System.out.println(current);
+            else if (cmd.equals("pwd")){
+                if (outputFile == null)
+                    System.out.println(current);
+
+                else{
+                    try (PrintWriter pw = new PrintWriter(outputFile)) {
+                        pw.println(current);
+                    }
+                }
+            }
 
             //cd
             else if (cmd.equals("cd")){
@@ -106,7 +142,11 @@ public class Main {
                 try {
                     ProcessBuilder pb = new ProcessBuilder(parts);
                     pb.directory(new File(current));
-                    pb.inheritIO();
+                    if (outputFile == null)
+                        pb.inheritIO();
+
+                    else
+                        pb.redirectOutput(new File(outputFile));
 
                     Process p = pb.start();
                     p.waitFor();
