@@ -60,6 +60,9 @@ public class Main {
 
             // echo
             else if (cmd.equals("echo")) {
+                if (errorFile != null) 
+                    new PrintWriter(errorFile).close();
+
                 String output = String.join(" ", parts.subList(1, parts.size()));
 
                 if (outputFile == null)
@@ -73,6 +76,8 @@ public class Main {
 
             // type
             else if(cmd.equals("type")){
+                if (errorFile != null) 
+                    new PrintWriter(errorFile).close();
                 
                 String str = parts.get(1);
 
@@ -109,6 +114,9 @@ public class Main {
 
             //pwd
             else if (cmd.equals("pwd")){
+                if (errorFile != null) 
+                    new PrintWriter(errorFile).close();
+
                 if (outputFile == null)
                     System.out.println(current);
 
@@ -121,6 +129,9 @@ public class Main {
 
             //cd
             else if (cmd.equals("cd")){
+                if (errorFile != null) 
+                    new PrintWriter(errorFile).close();
+                    
                 String newPath;
 
                 if (parts.size() == 1)
