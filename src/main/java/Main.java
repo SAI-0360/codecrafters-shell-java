@@ -6,7 +6,20 @@ import java.util.List;
 import java.util.Scanner;
 import java.util.Set;
 
+
 public class Main {
+
+    static class Job {
+        int number;
+        Process process;
+        String command;
+
+        Job(int number, Process process, String command) {
+            this.number = number;
+            this.process = process;
+            this.command = command;
+        }
+    }
     public static void main(String[] args) throws Exception {
 
         Scanner sc = new Scanner(System.in);
@@ -16,6 +29,8 @@ public class Main {
         String current = System.getProperty("user.dir");
 
         int nextJob = 1;
+        List<Job> jobs = new ArrayList<>();
+
         while(true){
             System.out.print("$ ");
             String command = sc.nextLine();
@@ -185,7 +200,17 @@ public class Main {
 
             //jobs
             else if (cmd.equals("jobs")) {
-                continue;
+
+                for (Job job : jobs) {
+
+                    if (job.process.isAlive()) {
+                        System.out.printf(
+                                "[%d]+ Running                 %s%n",
+                                job.number,
+                                job.command
+                        );
+                    }
+                }
             }
 
             // external cmds
@@ -215,7 +240,11 @@ public class Main {
                     Process p = pb.start();
 
                     if (background) {
+
+                        jobs.add(new Job(nextJob, p, command));
+
                         System.out.println("[" + nextJob + "] " + p.pid());
+
                         nextJob++;
                     }
                     else {
