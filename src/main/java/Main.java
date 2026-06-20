@@ -2,6 +2,7 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.PrintWriter;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Scanner;
 import java.util.Set;
@@ -201,33 +202,33 @@ public class Main {
             //jobs
             else if (cmd.equals("jobs")) {
 
-                int n = jobs.size();
+                Iterator<Job> it = jobs.iterator();
 
-                for (int i = 0; i < n; i++) {
+                while (it.hasNext()) {
 
-                    Job job = jobs.get(i);
+                    Job job = it.next();
 
-                    if (!job.process.isAlive())
-                        continue;
+                    if (job.process.isAlive()) {
 
-                    char marker;
+                        System.out.printf(
+                                "[%d]+ %-24s %s%n",
+                                job.number,
+                                "Running",
+                                job.command
+                        );
+                    }
 
-                    if (i == n - 1)
-                        marker = '+';          // most recent
+                    else {
 
-                    else if (i == n - 2)
-                        marker = '-';          // second most recent
+                        System.out.printf(
+                                "[%d]+ %-24s %s%n",
+                                job.number,
+                                "Done",
+                                job.command.replace(" &", "")
+                        );
 
-                    else
-                        marker = ' ';          // all others
-
-                    System.out.printf(
-                            "[%d]%c %-24s %s%n",
-                            job.number,
-                            marker,
-                            "Running",
-                            job.command
-                    );
+                        it.remove();
+                    }
                 }
             }
 
