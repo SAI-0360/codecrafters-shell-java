@@ -33,7 +33,6 @@ public class Main {
 
         while(true){
 
-            reapJobs(jobs);
             System.out.print("$ ");
             String command = sc.nextLine();
 
@@ -203,7 +202,7 @@ public class Main {
             //jobs
             else if (cmd.equals("jobs")) {
 
-                reapJobs(jobs);
+                jobs.removeIf(job -> !job.process.isAlive());
 
                 int n = jobs.size();
 
@@ -220,12 +219,12 @@ public class Main {
                     else
                         marker = ' ';
 
-                    if (job.process.isAlive()) {
-
-                        System.out.printf(
-                                "[%d]%c Running                 %s &%n", job.number, marker, job.command
-                        );
-                    }
+                    System.out.printf(
+                            "[%d]%c Running                 %s &%n",
+                            job.number,
+                            marker,
+                            job.command
+                    );
                 }
             }
 
@@ -348,41 +347,5 @@ public class Main {
             args.add(currentWord.toString());
 
         return args;
-    }
-
-    static void reapJobs(List<Job> jobs) {
-
-        List<Job> finished = new ArrayList<>();
-
-        int n = jobs.size();
-
-        for (int i = 0; i < n; i++) {
-
-            Job job = jobs.get(i);
-
-            char marker;
-
-            if (i == n - 1)
-                marker = '+';
-            else if (i == n - 2)
-                marker = '-';
-            else
-                marker = ' ';
-
-            if (!job.process.isAlive()) {
-
-                System.out.printf(
-                        "[%d]%c %-24s %s%n",
-                        job.number,
-                        marker,
-                        "Done",
-                        job.command
-                );
-
-                finished.add(job);
-            }
-        }
-
-        jobs.removeAll(finished);
     }
 }
