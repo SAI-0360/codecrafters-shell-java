@@ -2,7 +2,6 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.PrintWriter;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Scanner;
 import java.util.Set;
@@ -202,17 +201,31 @@ public class Main {
             //jobs
             else if (cmd.equals("jobs")) {
 
-                Iterator<Job> it = jobs.iterator();
+                List<Job> finished = new ArrayList<>();
 
-                while (it.hasNext()) {
+                int n = jobs.size();
 
-                    Job job = it.next();
+                for (int i = 0; i < n; i++) {
+
+                    Job job = jobs.get(i);
+
+                    char marker;
+
+                    if (i == n - 1)
+                        marker = '+';
+
+                    else if (i == n - 2)
+                        marker = '-';
+
+                    else
+                        marker = ' ';
 
                     if (job.process.isAlive()) {
 
                         System.out.printf(
-                                "[%d]+ %-24s %s%n",
+                                "[%d]%c %-24s %s%n",
                                 job.number,
+                                marker,
                                 "Running",
                                 job.command
                         );
@@ -221,15 +234,18 @@ public class Main {
                     else {
 
                         System.out.printf(
-                                "[%d]+ %-24s %s%n",
+                                "[%d]%c %-24s %s%n",
                                 job.number,
+                                marker,
                                 "Done",
-                                job.command.replace(" &", "")
+                                job.command
                         );
 
-                        it.remove();
+                        finished.add(job);
                     }
                 }
+
+                jobs.removeAll(finished);
             }
 
             // external cmds
@@ -260,7 +276,7 @@ public class Main {
 
                     if (background) {
 
-                        jobs.add(new Job(nextJob, p, command));
+                        jobs.add(new Job(nextJob, p, String.join(" ", parts)));
 
                         System.out.println("[" + nextJob + "] " + p.pid());
 
