@@ -201,15 +201,33 @@ public class Main {
             //jobs
             else if (cmd.equals("jobs")) {
 
-                for (Job job : jobs) {
+                int n = jobs.size();
 
-                    if (job.process.isAlive()) {
-                        System.out.printf(
-                                "[%d]+ Running                 %s%n",
-                                job.number,
-                                job.command
-                        );
-                    }
+                for (int i = 0; i < n; i++) {
+
+                    Job job = jobs.get(i);
+
+                    if (!job.process.isAlive())
+                        continue;
+
+                    char marker;
+
+                    if (i == n - 1)
+                        marker = '+';          // most recent
+
+                    else if (i == n - 2)
+                        marker = '-';          // second most recent
+
+                    else
+                        marker = ' ';          // all others
+
+                    System.out.printf(
+                            "[%d]%c %-24s %s%n",
+                            job.number,
+                            marker,
+                            "Running",
+                            job.command
+                    );
                 }
             }
 
