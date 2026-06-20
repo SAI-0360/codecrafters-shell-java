@@ -15,12 +15,18 @@ public class Main {
         String path = System.getenv("PATH");
         String current = System.getProperty("user.dir");
 
-
+        int nextJob = 1;
         while(true){
             System.out.print("$ ");
             String command = sc.nextLine();
 
             List<String> parts = parse(command);
+            boolean background = false;
+
+            if (!parts.isEmpty() && parts.get(parts.size() - 1).equals("&")) {
+                background = true;
+                parts.remove(parts.size() - 1);
+            }
 
             if (parts.isEmpty())
                 continue;
@@ -207,7 +213,14 @@ public class Main {
                     }
 
                     Process p = pb.start();
-                    p.waitFor();
+
+                    if (background) {
+                        System.out.println("[" + nextJob + "] " + p.pid());
+                        nextJob++;
+                    }
+                    else {
+                        p.waitFor();
+                    }
                 }
                 catch (Exception e) {
                     System.out.println(cmd + ": command not found");
