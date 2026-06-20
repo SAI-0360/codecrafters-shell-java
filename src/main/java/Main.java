@@ -202,7 +202,31 @@ public class Main {
 
             //jobs
             else if (cmd.equals("jobs")) {
+
                 reapJobs(jobs);
+
+                int n = jobs.size();
+
+                for (int i = 0; i < n; i++) {
+
+                    Job job = jobs.get(i);
+
+                    char marker;
+
+                    if (i == n - 1)
+                        marker = '+';
+                    else if (i == n - 2)
+                        marker = '-';
+                    else
+                        marker = ' ';
+
+                    if (job.process.isAlive()) {
+
+                        System.out.printf(
+                                "[%d]%c Running                 %s &%n", job.number, marker, job.command
+                        );
+                    }
+                }
             }
 
             // external cmds
