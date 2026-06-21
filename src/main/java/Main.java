@@ -52,16 +52,14 @@ public class Main {
                 pb1.directory(new File(current));
                 pb2.directory(new File(current));
 
-                Process p1 = pb1.start();
-                Process p2 = pb2.start();
+                List<Process> processes = ProcessBuilder.startPipeline(List.of(pb1, pb2));
 
-                p1.getInputStream().transferTo(p2.getOutputStream());
-                p2.getOutputStream().close();
+                Process last = processes.get(processes.size() - 1);
 
-                p2.getInputStream().transferTo(System.out);
+                last.getInputStream().transferTo(System.out);
 
-                p1.waitFor();
-                p2.waitFor();
+                for (Process p : processes)
+                    p.waitFor();
 
                 continue;
             }
