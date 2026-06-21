@@ -28,7 +28,6 @@ public class Main {
         String path = System.getenv("PATH");
         String current = System.getProperty("user.dir");
 
-        int nextJob = 1;
         List<Job> jobs = new ArrayList<>();
 
         while(true){
@@ -275,12 +274,17 @@ public class Main {
                     Process p = pb.start();
 
                     if (background) {
+                        int jobNumber;
 
-                        jobs.add(new Job(nextJob, p, String.join(" ", parts)));
+                        if (jobs.isEmpty())
+                            jobNumber = 1;
+                        else
+                            jobNumber = jobs.get(jobs.size() - 1).number + 1;
 
-                        System.out.println("[" + nextJob + "] " + p.pid());
+                        jobs.add(new Job(jobNumber, p, String.join(" ", parts)));
 
-                        nextJob++;
+                        System.out.println("[" + jobNumber + "] " + p.pid());
+
                     }
                     else {
                         p.waitFor();
