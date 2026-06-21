@@ -43,23 +43,73 @@ public class Main {
 
                 int pipeIndex = parts.indexOf("|");
 
-                List<String> left = parts.subList(0, pipeIndex);
-                List<String> right = parts.subList(pipeIndex + 1, parts.size());
+                List<String> left = new ArrayList<>(parts.subList(0, pipeIndex));
 
-                ProcessBuilder pb1 = new ProcessBuilder(left);
-                ProcessBuilder pb2 = new ProcessBuilder(right);
+                List<String> right = new ArrayList<>(parts.subList(pipeIndex + 1, parts.size()));
 
-                pb1.directory(new File(current));
-                pb2.directory(new File(current));
+                boolean leftBuiltin = builtin.contains(left.get(0));
 
-                List<Process> processes = ProcessBuilder.startPipeline(List.of(pb1, pb2));
+                boolean rightBuiltin = builtin.contains(right.get(0));
 
-                Process last = processes.get(processes.size() - 1);
+                // external | external
+                if (!leftBuiltin && !rightBuiltin) {
 
-                last.getInputStream().transferTo(System.out);
+                    ProcessBuilder pb1 = new ProcessBuilder(left);
+                    ProcessBuilder pb2 = new ProcessBuilder(right);
 
-                for (Process p : processes)
+                    pb1.directory(new File(current));
+                    pb2.directory(new File(current));
+
+                    List<Process> processes = ProcessBuilder.startPipeline(List.of(pb1, pb2));
+
+                    Process last = processes.get(processes.size() - 1);
+
+                    last.getInputStream().transferTo(System.out);
+
+                    for (Process p : processes)
+                        p.waitFor();
+                }
+
+                // builtin | external
+                else if (leftBuiltin && !rightBuiltin) {
+
+                    String output = runBuiltin(left, builtin, path, current);
+
+                    ProcessBuilder pb = new ProcessBuilder(right);
+
+                    pb.directory(new File(current));
+
+                    Process p = pb.start();
+
+                    p.getOutputStream().write(output.getBytes());
+                    p.getOutputStream().close();
+
+                    p.getInputStream().transferTo(System.out);
+
                     p.waitFor();
+                }
+
+                // external | builtin
+                else if (!leftBuiltin && rightBuiltin) {
+
+                    ProcessBuilder pb =
+                            new ProcessBuilder(left);
+
+                    pb.directory(new File(current));
+
+                    Process p = pb.start();
+
+                    String input = new String(p.getInputStream().readAllBytes());
+
+                    p.waitFor();
+
+                    System.out.print(input);
+                }
+
+                // builtin | builtin
+                else {
+                    System.out.print(runBuiltin(left, builtin, path, current));
+                }
 
                 continue;
             }
@@ -434,4 +484,36 @@ public class Main {
 
         jobs.removeAll(finished);
     }
+
+    static String runBuiltin(List<String> parts, Set<String> builtin, String path, String current) {
+
+        String cmd = parts.get(0);
+
+        if (cmd.equals("echo"))
+            return String.join(" ", parts.subList(1, parts.size())) + "\n";
+
+        if (cmd.equals("pwd"))
+            return current + "\n";
+
+        if (cmd.equals("type")) {
+
+            String str = parts.get(1);
+
+            if (builtin.contains(str))
+                return str + " is a shell builtin\n";
+
+            for (String dir : path.split(File.pathSeparator)) {
+
+                File file = new File(dir, str);
+
+                if (file.exists() && file.canExecute())
+                    return str + " is " + file.getAbsolutePath() + "\n";
+            }
+
+            return str + ": not found\n";
+        }
+
+        return "";
+    }
 }
+
