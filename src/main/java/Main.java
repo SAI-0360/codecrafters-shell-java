@@ -38,6 +38,34 @@ public class Main {
             String command = sc.nextLine();
 
             List<String> parts = parse(command);
+
+            if (parts.contains("|")) {
+
+                int pipeIndex = parts.indexOf("|");
+
+                List<String> left = parts.subList(0, pipeIndex);
+                List<String> right = parts.subList(pipeIndex + 1, parts.size());
+
+                ProcessBuilder pb1 = new ProcessBuilder(left);
+                ProcessBuilder pb2 = new ProcessBuilder(right);
+
+                pb1.directory(new File(current));
+                pb2.directory(new File(current));
+
+                Process p1 = pb1.start();
+                Process p2 = pb2.start();
+
+                p1.getInputStream().transferTo(p2.getOutputStream());
+                p2.getOutputStream().close();
+
+                p2.getInputStream().transferTo(System.out);
+
+                p1.waitFor();
+                p2.waitFor();
+
+                continue;
+            }
+
             boolean background = false;
 
             if (!parts.isEmpty() && parts.get(parts.size() - 1).equals("&")) {
