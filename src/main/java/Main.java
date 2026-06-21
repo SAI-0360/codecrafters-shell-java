@@ -204,8 +204,6 @@ public class Main {
             //jobs
             else if (cmd.equals("jobs")) {
 
-                reapJobs(jobs);
-
                 int n = jobs.size();
 
                 for (int i = 0; i < n; i++) {
