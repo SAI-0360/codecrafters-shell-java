@@ -204,6 +204,8 @@ public class Main {
             //jobs
             else if (cmd.equals("jobs")) {
 
+                List<Job> finished = new ArrayList<>();
+
                 int n = jobs.size();
 
                 for (int i = 0; i < n; i++) {
@@ -219,13 +221,31 @@ public class Main {
                     else
                         marker = ' ';
 
-                    System.out.printf(
-                            "[%d]%c Running                 %s &%n",
-                            job.number,
-                            marker,
-                            job.command
-                    );
+                    if (job.process.isAlive()) {
+
+                        System.out.printf(
+                                "[%d]%c %-24s %s &%n",
+                                job.number,
+                                marker,
+                                "Running",
+                                job.command
+                        );
+
+                    } else {
+
+                        System.out.printf(
+                                "[%d]%c %-24s %s%n",
+                                job.number,
+                                marker,
+                                "Done",
+                                job.command
+                        );
+
+                        finished.add(job);
+                    }
                 }
+
+                jobs.removeAll(finished);
             }
 
             // external cmds
