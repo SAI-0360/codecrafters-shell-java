@@ -40,77 +40,47 @@ public class Main {
             List<String> parts = parse(command);
 
             if (parts.contains("|")) {
+                
+                List<List<String>> commands = new ArrayList<>();
+                List<String> currentCommand = new ArrayList<>();
 
-                int pipeIndex = parts.indexOf("|");
+                for (String part : parts) {
 
-                List<String> left = new ArrayList<>(parts.subList(0, pipeIndex));
-
-                List<String> right = new ArrayList<>(parts.subList(pipeIndex + 1, parts.size()));
-
-                boolean leftBuiltin = builtin.contains(left.get(0));
-
-                boolean rightBuiltin = builtin.contains(right.get(0));
-
-                // external | external
-                if (!leftBuiltin && !rightBuiltin) {
-
-                    ProcessBuilder pb1 = new ProcessBuilder(left);
-                    ProcessBuilder pb2 = new ProcessBuilder(right);
-
-                    pb1.directory(new File(current));
-                    pb2.directory(new File(current));
-
-                    List<Process> processes = ProcessBuilder.startPipeline(List.of(pb1, pb2));
-
-                    Process last = processes.get(processes.size() - 1);
-
-                    last.getInputStream().transferTo(System.out);
-
-                    for (Process p : processes)
-                        p.waitFor();
+                    if (part.equals("|")) {
+                        commands.add(currentCommand);
+                        currentCommand = new ArrayList<>();
+                    }
+                    else {
+                        currentCommand.add(part);
+                    }
                 }
 
-                // builtin | external
-                else if (leftBuiltin && !rightBuiltin) {
+                commands.add(currentCommand);
 
-                    String output = runBuiltin(left, builtin, path, current);
+                List<ProcessBuilder> builders = new ArrayList<>();
 
-                    ProcessBuilder pb = new ProcessBuilder(right);
+                for (List<String> commandParts : commands) {
 
-                    pb.directory(new File(current));
+                    builders.add(
+                            new ProcessBuilder(commandParts)
+                                    .directory(new File(current))
+                    );
+                }
 
-                    Process p = pb.start();
+                List<Process> processes = ProcessBuilder.startPipeline(builders);
 
-                    p.getOutputStream().write(output.getBytes());
-                    p.getOutputStream().close();
+                Process last = processes.get(processes.size() - 1);
 
-                    p.getInputStream().transferTo(System.out);
+                last.getInputStream().transferTo(System.out);
 
+                for (Process p : processes)
                     p.waitFor();
-                }
-
-                // external | builtin
-                else if (!leftBuiltin && rightBuiltin) {
-
-                    ProcessBuilder pb = new ProcessBuilder(left);
-                    pb.directory(new File(current));
-
-                    Process p = pb.start();
-
-                    p.getInputStream().readAllBytes();
-
-                    p.waitFor();
-
-                    System.out.print(runBuiltin(right, builtin, path, current));
-
-                }
-                // builtin | builtin
-                else {
-                    System.out.print(runBuiltin(right, builtin, path, current));
-                }
 
                 continue;
+
             }
+                       
+            
 
             boolean background = false;
 
