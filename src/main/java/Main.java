@@ -92,23 +92,21 @@ public class Main {
                 // external | builtin
                 else if (!leftBuiltin && rightBuiltin) {
 
-                    ProcessBuilder pb =
-                            new ProcessBuilder(left);
-
+                    ProcessBuilder pb = new ProcessBuilder(left);
                     pb.directory(new File(current));
 
                     Process p = pb.start();
 
-                    String input = new String(p.getInputStream().readAllBytes());
+                    p.getInputStream().readAllBytes();
 
                     p.waitFor();
 
-                    System.out.print(input);
-                }
+                    System.out.print(runBuiltin(right, builtin, path, current));
 
+                }
                 // builtin | builtin
                 else {
-                    System.out.print(runBuiltin(left, builtin, path, current));
+                    System.out.print(runBuiltin(right, builtin, path, current));
                 }
 
                 continue;
