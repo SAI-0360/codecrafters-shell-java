@@ -67,17 +67,118 @@ public class Main {
                     );
                 }
 
-                List<Process> processes = ProcessBuilder.startPipeline(builders);
+                boolean hasBuiltin = false;
 
-                Process last = processes.get(processes.size() - 1);
+                for (List<String> commandParts : commands) {
 
-                last.getInputStream().transferTo(System.out);
+                    if (builtin.contains(commandParts.get(0))) {
+                        hasBuiltin = true;
+                        break;
+                    }
+                }
 
-                for (Process p : processes)
-                    p.waitFor();
+                if (!hasBuiltin) {
+
+                    List<Process> processes =
+                            ProcessBuilder.startPipeline(builders);
+
+                    Process last =
+                            processes.get(processes.size() - 1);
+
+                    last.getInputStream().transferTo(System.out);
+
+                    for (Process p : processes)
+                        p.waitFor();
+                }
+                else{
+
+                    int pipeIndex = parts.indexOf("|");
+
+                    List<String> left = new ArrayList<>(parts.subList(0, pipeIndex));
+
+                    List<String> right = new ArrayList<>(parts.subList(pipeIndex + 1, parts.size()));
+
+                    boolean leftBuiltin = builtin.contains(left.get(0));
+
+                    boolean rightBuiltin = builtin.contains(right.get(0));
+
+                    if (!leftBuiltin && !rightBuiltin) {
+
+                        ProcessBuilder pb1 = new ProcessBuilder(left);
+                        ProcessBuilder pb2 = new ProcessBuilder(right);
+
+                        pb1.directory(new File(current));
+                        pb2.directory(new File(current));
+
+                        List<Process> processes =
+                                ProcessBuilder.startPipeline(List.of(pb1, pb2));
+
+                        Process last = processes.get(processes.size() - 1);
+
+                        last.getInputStream().transferTo(System.out);
+
+                        for (Process p : processes)
+                            p.waitFor();
+                    }
+
+                    else if (leftBuiltin && !rightBuiltin) {
+
+                        String output = runBuiltin(left, builtin, path, current);
+
+                        ProcessBuilder pb =
+                                new ProcessBuilder(right);
+
+                        pb.directory(new File(current));
+
+                        Process p = pb.start();
+
+                        p.getOutputStream().write(output.getBytes());
+                        p.getOutputStream().close();
+
+                        p.getInputStream().transferTo(System.out);
+
+                        p.waitFor();
+                    }
+
+                    else if (!leftBuiltin && rightBuiltin) {
+
+                        Process p = new ProcessBuilder(left)
+                                .directory(new File(current))
+                                .start();
+
+                        String output =
+                                new String(p.getInputStream().readAllBytes());
+
+                        p.waitFor();
+
+                        List<String> newRight =
+                                new ArrayList<>(right);
+
+                        newRight.add(output.trim());
+
+                        System.out.print(
+                                runBuiltin(newRight, builtin, path, current)
+                        );
+                    }
+
+                    else {
+
+                        String leftOutput =
+                                runBuiltin(left, builtin, path, current);
+
+                        List<String> newRight =
+                                new ArrayList<>(right);
+
+                        newRight.add(leftOutput.trim());
+
+                        System.out.print(
+                                runBuiltin(newRight, builtin, path, current)
+                        );
+                    }
+
+                }
 
                 continue;
-
             }
                        
             
